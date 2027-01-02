@@ -46,6 +46,7 @@ class KernelSuManagerTest {
         // would put it in the wrong row.
         val byLabel = identifyManager("qwerty.asdfgh.zxcvbn", "ReSukiSU")
         assertEquals(KernelSuFlavor.ReSukiSU, byLabel.flavor)
+        assertEquals(KernelSuFlavor.FinaSU, identifyManager("qwerty.asdfgh.zxcvbn", "FinaSU").flavor)
         assertTrue(byLabel.spoofed)
 
         assertEquals(
