@@ -119,6 +119,22 @@ class KernelSuFlavorTest {
     }
 
     @Test
+    fun `KazeSU names its own manager package and release`() {
+        // The fifth flavour: KazeSU, whose manager is `com.kazesu.manager` and whose default asset is
+        // the universal APK of the release (the project publishes one per ABI as well).
+        assertEquals("kaze", KernelSuFlavor.KazeSU.id)
+        assertEquals("com.kazesu.manager", KernelSuFlavor.KazeSU.managerPackage)
+        assertEquals("KazeSU/KazeSU", KernelSuFlavor.KazeSU.repository)
+        assertEquals("1.0.2", KernelSuFlavor.KazeSU.defaultManagerVersion)
+        assertEquals(
+            "https://github.com/KazeSU/KazeSU/releases/download/v1.0.2/" +
+                "KazeSU_v1.0.2_35418-universal-release.apk",
+            KernelSuFlavor.KazeSU.defaultManagerRelease.url,
+        )
+        assertEquals(KernelSuFlavor.KazeSU, KernelSuFlavor.fromId("kaze"))
+    }
+
+    @Test
     fun `a default asset is named for the version it downloads`() {
         // A default is the one download that never asks the release lookup - its file name is the whole
         // answer - so a bump that moves the version without moving the asset name is a 404 that only
