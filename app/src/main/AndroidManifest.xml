@@ -64,6 +64,9 @@
             concern from finding it - see KernelSuManager.
         -->
         <package android:name="com.resukisu.resukisu" />
+        <!-- FinaSU and KazeSU managers: fixed package names, same as ReSukiSU's. -->
+        <package android:name="me.yuki.fina" />
+        <package android:name="com.kazesu.manager" />
         <package android:name="moe.shizuku.manager" />
     </queries>
 

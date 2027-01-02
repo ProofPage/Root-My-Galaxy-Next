@@ -266,7 +266,12 @@ class AutoRootService : Service() {
                 require(
                     AppPreferences.bootRootMode(this@AutoRootService) ||
                         AppPreferences.timerBootRoot(this@AutoRootService) ||
-                        AppPreferences.retryArmed(this@AutoRootService),
+                        // The armed retry was claimed (and cleared) above, before this wait: the flag
+                        // read from preferences here is always false for the very boot that is running
+                        // on it, so reading it made a retry-only boot abort with "turned off while
+                        // waiting" within milliseconds. The value captured before the claim is the one
+                        // that says this boot was asked for an install this way.
+                        retryArmedThisBoot,
                 ) {
                     // One of the ways this boot was asked for an install was withdrawn while the gate
                     // waited. The timer gate counts here like the payload gate because it runs the

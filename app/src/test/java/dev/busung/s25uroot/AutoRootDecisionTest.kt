@@ -172,6 +172,26 @@ class AutoRootDecisionTest {
     }
 
     @Test
+    fun `a retry-only boot is not refused as turned off after the claim consumed it`() {
+        // claimAttempt() clears the armed retry, and it runs before the gate's wait. The wait's
+        // "was this boot asked for an install?" check read the preference back, so a boot asked for
+        // only by an armed retry (bootRootMode false, timerBootRoot false) always failed it - called
+        // "turned off while waiting" within milliseconds of the gate starting.
+        val service = source("src/main/java/dev/busung/s25uroot/AutoRootService.kt")
+        val requireBlock = service.substringAfter("awaitSettledFloor()", "")
+            .substringBefore("val bootToken = AutoRootSupport.currentBootToken()")
+        assertTrue(
+            "the wait's require no longer accepts the retry that was captured before the claim, so an " +
+                "armed-retry boot aborts with \"turned off while waiting\"",
+            requireBlock.contains("retryArmedThisBoot"),
+        )
+        assertFalse(
+            "the wait's require reads the armed retry back from preferences, which the claim already cleared",
+            requireBlock.contains("AppPreferences.retryArmed("),
+        )
+    }
+
+    @Test
     fun `the notification's way out skips the run and not the setting`() {
         val service = source("src/main/java/dev/busung/s25uroot/AutoRootService.kt")
         val receiver = source("src/main/java/dev/busung/s25uroot/AutoRootBootReceiver.kt")
