@@ -185,7 +185,11 @@ internal fun cacheRejectionReason(
         "The cached payload is not the selected target"
     !cached.models.any { it.equals(snapshot.model, ignoreCase = true) } ->
         "The cached payload does not list this model"
-    snapshot.kernelVersion !in cached.kernelVersions ->
+    // The same rule the manifest matcher uses: an entry may list the three-part version or the exact
+    // release, and EDZL7-style entries that document one build list only the full release. Reading
+    // only the three-part form here refused a cache the feed and the run both accept - so the
+    // known-good daemon was unreachable (and the service-file row fell back to the installed copy).
+    snapshot.kernelVersion !in cached.kernelVersions && snapshot.kernelRelease !in cached.kernelVersions ->
         "The cached payload does not list this kernel version"
     else -> null
 }

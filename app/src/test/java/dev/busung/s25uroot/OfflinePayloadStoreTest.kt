@@ -193,6 +193,24 @@ class OfflinePayloadStoreTest {
     }
 
     @Test
+    fun `a cache whose entry lists only the exact kernel release is usable`() {
+        // The feed has entries that document one exact build and list nothing else (EDZL7 among
+        // them). The manifest matcher reads the full release as a match; the cache check used to
+        // read only the three-part form and refused those entries, so the known-good daemon the
+        // service-file row compares against could never be read.
+        val exactOnly = listOf(TEST_DEVICE.kernelRelease)
+        assertNull(
+            cacheRejectionReason(
+                cached = cached(kernels = exactOnly),
+                helperSha256 = HELPER_SHA,
+                helperSize = 4096L,
+                snapshot = TEST_DEVICE,
+                requestedProfileId = null,
+            ),
+        )
+    }
+
+    @Test
     fun `a usable cache is not refused`() {
         assertNull(
             cacheRejectionReason(

@@ -721,7 +721,7 @@ internal object DfrInstall {
             append("if [ -z \"${'$'}src\" ] && [ -s '").append(source).append("' ]; then v=")
                 .append(shaOf(source)).append("; ")
             append("if [ \"${'$'}v\" = \"${'$'}want\" ]; then src='").append(source)
-                .append("'; got=\"${'$'}('").append(source).append("' -V 2>/dev/null | head -1)\"; fi; ")
+                .append("'; fi; ")
             // The line that has to exist *before* a run: a phone whose installed KernelSU is another build
             // is told which file that is, rather than finding out from a kernel that does not come back.
             append("if [ -z \"${'$'}src\" ]; then echo \"[!] not the daemon this device payload ships ")
@@ -735,6 +735,12 @@ internal object DfrInstall {
         // The identity the module's policy expects: the system, and nothing else.
         append("/system/bin/chown system:system '").append(destination).append("' || exit 5; ")
         append("/system/bin/chmod 700 '").append(destination).append("' || exit 6; ")
+        // The version is read from the staged copy rather than from [source]: a source that is the
+        // payload cache under /data/user/0 can be copied by the shell that runs this (Shizuku, or the
+        // app's own su) but not executed by it, so `-V` there answered nothing and the line printed
+        // an empty "reports :" for a daemon whose digest had just been verified.
+        append("got=\"${'$'}('").append(destination)
+            .append("' -V 2>/dev/null | head -1)\"; ")
         // The daemon's own copy, mode 0755 like the one it replaces: it renames this onto /data/adb/ksud
         // and then re-applies root:root 0755 itself, so what matters here is only that the file is
         // there and readable by the root process doing the rename.
