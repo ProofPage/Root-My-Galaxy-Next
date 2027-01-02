@@ -95,6 +95,7 @@ internal fun identifyManager(packageName: String, label: String): ManagerIdentit
         "resukisu" in words || "re suki su" in words ->
             ManagerIdentity(KernelSuFlavor.ReSukiSU, spoofed = true)
         "finasu" in words || "fina su" in words -> ManagerIdentity(KernelSuFlavor.FinaSU, spoofed = true)
+        "kazesu" in words || "kaze su" in words -> ManagerIdentity(KernelSuFlavor.KazeSU, spoofed = true)
         "kernelsu" in words || "kernel su" in words -> ManagerIdentity(KernelSuFlavor.KernelSu, spoofed = true)
         else -> ManagerIdentity(null, spoofed = true)
     }

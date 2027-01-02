@@ -118,6 +118,7 @@ internal object KsudStage {
         // three fields, by StageTwoIdentityTest.
         ManagerFlavor(id = "resukisu", label = "BakaSU", packageName = "com.resukisu.resukisu"),
         ManagerFlavor(id = "finasu", label = "FinaSU", packageName = "me.yuki.fina"),
+        ManagerFlavor(id = "kaze", label = "KazeSU", packageName = "com.kazesu.manager"),
     )
 
     /** 0700: readable and executable by the system, and by nothing else. */

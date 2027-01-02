@@ -121,6 +121,19 @@ enum class KernelSuFlavor(
         defaultManagerAsset = "FinaSU_v2.3.1_33499-release.apk",
         summaryRes = R.string.flavor_finasu_summary,
     ),
+
+    KazeSU(
+        id = "kaze",
+        label = "KazeSU",
+        // The manager's own package id: `com.kazesu.manager` (PR builds `com.kazesu.manager.pr`).
+        managerPackage = "com.kazesu.manager",
+        repository = "KazeSU/KazeSU",
+        defaultManagerVersion = "1.0.2",
+        // The release publishes one APK per ABI plus a universal one; the universal one is the file
+        // whose name is the same on any phone.
+        defaultManagerAsset = "KazeSU_v1.0.2_35418-universal-release.apk",
+        summaryRes = R.string.flavor_kazesu_summary,
+    ),
     ;
 
     /**

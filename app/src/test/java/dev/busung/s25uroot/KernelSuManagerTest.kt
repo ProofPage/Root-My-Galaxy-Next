@@ -47,6 +47,7 @@ class KernelSuManagerTest {
         val byLabel = identifyManager("qwerty.asdfgh.zxcvbn", "ReSukiSU")
         assertEquals(KernelSuFlavor.ReSukiSU, byLabel.flavor)
         assertEquals(KernelSuFlavor.FinaSU, identifyManager("qwerty.asdfgh.zxcvbn", "FinaSU").flavor)
+        assertEquals(KernelSuFlavor.KazeSU, identifyManager("qwerty.asdfgh.zxcvbn", "KazeSU").flavor)
         assertTrue(byLabel.spoofed)
 
         assertEquals(
