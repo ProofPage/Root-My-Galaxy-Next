@@ -113,10 +113,11 @@ internal object KsudStage {
     val MANAGER_FLAVORS: List<ManagerFlavor> = listOf(
         ManagerFlavor(id = "kernelsu", label = "KernelSU", packageName = "me.weishu.kernelsu"),
         ManagerFlavor(id = "kernelsu-next", label = "KernelSU-Next", packageName = "com.rifsxd.ksunext"),
-        // The label is the project's current name; the id is this app's own, and the package is still the
-        // one the project builds under (`defaultManagerPackageName` upstream). Held to the app's table, all
+        // The ReSukiSU line and its renamed successor BakaSU are two flavours sharing one manager package
+        // (`defaultManagerPackageName` upstream); the id is this app's own. Held to the app's table, all
         // three fields, by StageTwoIdentityTest.
-        ManagerFlavor(id = "resukisu", label = "BakaSU", packageName = "com.resukisu.resukisu"),
+        ManagerFlavor(id = "resukisu", label = "ReSukiSU", packageName = "com.resukisu.resukisu"),
+        ManagerFlavor(id = "bakasu", label = "BakaSU", packageName = "com.resukisu.resukisu"),
         ManagerFlavor(id = "finasu", label = "FinaSU", packageName = "me.yuki.fina"),
         ManagerFlavor(id = "kaze", label = "KazeSU", packageName = "com.kazesu.manager"),
     )

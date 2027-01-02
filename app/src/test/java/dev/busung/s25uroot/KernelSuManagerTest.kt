@@ -48,12 +48,31 @@ class KernelSuManagerTest {
         assertEquals(KernelSuFlavor.ReSukiSU, byLabel.flavor)
         assertEquals(KernelSuFlavor.FinaSU, identifyManager("qwerty.asdfgh.zxcvbn", "FinaSU").flavor)
         assertEquals(KernelSuFlavor.KazeSU, identifyManager("qwerty.asdfgh.zxcvbn", "KazeSU").flavor)
+        assertEquals(KernelSuFlavor.BakaSU, identifyManager("qwerty.asdfgh.zxcvbn", "BakaSU").flavor)
         assertTrue(byLabel.spoofed)
 
         assertEquals(
             KernelSuFlavor.ReSukiSU,
             identifyManager("qwerty.asdfgh.zxcvbn", "re_suki_su").flavor,
         )
+    }
+
+    @Test
+    fun `the two flavours that share a package are told apart by their label`() {
+        // ReSukiSU and BakaSU are one project under its old and new name: both ship
+        // `com.resukisu.resukisu`, so the package name cannot say which one is installed.
+        val baka = identifyManager("com.resukisu.resukisu", "BakaSU")
+        assertEquals(KernelSuFlavor.BakaSU, baka.flavor)
+        assertFalse(baka.spoofed)
+
+        val re = identifyManager("com.resukisu.resukisu", "ReSukiSU")
+        assertEquals(KernelSuFlavor.ReSukiSU, re.flavor)
+        assertFalse(re.spoofed)
+
+        // A label that names neither leaves the shared package with the first flavour that claims it.
+        val unnamed = identifyManager("com.resukisu.resukisu", "whatever")
+        assertEquals(KernelSuFlavor.ReSukiSU, unnamed.flavor)
+        assertFalse(unnamed.spoofed)
     }
 
     @Test

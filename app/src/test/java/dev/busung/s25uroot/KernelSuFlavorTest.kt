@@ -103,6 +103,26 @@ class KernelSuFlavorTest {
     }
 
     @Test
+    fun `BakaSU is its own flavour beside ReSukiSU`() {
+        // ReSukiSU renamed itself to BakaSU: the same project under two names, served as two flavours
+        // because each names its own patches (`ReSukiSU-v4.2.0-rc3-...` against `BakaSU-v1.0.0-...`).
+        // The manager's package was not renamed with it, so both flavours claim `com.resukisu.resukisu`.
+        assertEquals("bakasu", KernelSuFlavor.BakaSU.id)
+        assertEquals("BakaSU", KernelSuFlavor.BakaSU.label)
+        assertEquals("ReSukiSU", KernelSuFlavor.ReSukiSU.label)
+        assertEquals(KernelSuFlavor.ReSukiSU.managerPackage, KernelSuFlavor.BakaSU.managerPackage)
+        assertEquals("Baka-SU/BakaSU", KernelSuFlavor.BakaSU.repository)
+        assertEquals("1.0.0", KernelSuFlavor.BakaSU.defaultManagerVersion)
+        assertEquals(
+            "https://github.com/Baka-SU/BakaSU/releases/download/v1.0.0/" +
+                "BakaSU_v1.0.0_35341-universal-release.apk",
+            KernelSuFlavor.BakaSU.defaultManagerRelease.url,
+        )
+        assertEquals(KernelSuFlavor.BakaSU, KernelSuFlavor.fromId("bakasu"))
+        assertEquals(KernelSuFlavor.ReSukiSU, KernelSuFlavor.fromId("resukisu"))
+    }
+
+    @Test
     fun `FinaSU names its own manager package and release`() {
         // The fourth flavour: LyraVoid's FinaSU, whose manager is `me.yuki.fina` and whose
         // releases live under the same repository the daemon is built from.

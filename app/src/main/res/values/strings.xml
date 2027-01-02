@@ -727,7 +727,8 @@
     -->
     <string name="flavor_kernelsu_summary">Official KernelSU by Weishu.</string>
     <string name="flavor_kernelsu_next_summary">KernelSU-Next by Rifsxd.</string>
-    <string name="flavor_resukisu_summary">BakaSU, formerly ReSukiSU (a SukiSU-Ultra fork).</string>
+    <string name="flavor_resukisu_summary">ReSukiSU, a SukiSU-Ultra fork (the v4.2.0-rc line).</string>
+    <string name="flavor_bakasu_summary">BakaSU, the renamed ReSukiSU project (a SukiSU-Ultra fork).</string>
     <string name="flavor_finasu_summary">FinaSU by LyraVoid, a KernelSU-based root solution.</string>
     <string name="flavor_kazesu_summary">KazeSU, a SukiSU Nova-derived root solution.</string>
     <string name="repo_no_profile">No payload in the catalog matches %1$s</string>
