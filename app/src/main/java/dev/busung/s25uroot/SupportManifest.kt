@@ -146,10 +146,17 @@ fun List<TargetProfile>.resolveFor(
 ): TargetProfile? {
     val matching = filter { it.matches(snapshot) }
     val preferred = matching.filter { it.flavor == flavor }
-    return preferred.firstOrNull { snapshot.kernelRelease in it.kernelVersions }
-        ?: preferred.firstOrNull()
-        ?: matching.firstOrNull { snapshot.kernelRelease in it.kernelVersions }
-        ?: matching.firstOrNull()
+    // A feed can carry more than one entry per flavour for one device now (the EDZL7 target has
+    // KernelSU 3.2.5/3.3.0/3.3.1/3.3.2 and KernelSU-Next 3.3.0/3.4.0/3.4.2/3.5.0), and the catalog is
+    // sorted by display name - so "KernelSU 3.2.5" came first and was what a run resolved to by default.
+    // The newest release of the chosen flavour is the one to pick; ties keep the list's own order.
+    fun newest(candidates: List<TargetProfile>): TargetProfile? = candidates.maxWithOrNull { a, b ->
+        compareReleases(a.kernelSuVersion.orEmpty(), b.kernelSuVersion.orEmpty())
+    }
+    return newest(preferred.filter { snapshot.kernelRelease in it.kernelVersions })
+        ?: newest(preferred)
+        ?: newest(matching.filter { snapshot.kernelRelease in it.kernelVersions })
+        ?: newest(matching)
 }
 
 /**

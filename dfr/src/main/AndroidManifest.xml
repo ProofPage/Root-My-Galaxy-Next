@@ -30,6 +30,20 @@
     -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!--
+      The manager table KsudStage reads is this APK's own copy of the app's flavours, and it looks each
+      manager up by package (`getApplicationInfo`). On Android 11+ that call only answers for packages the
+      calling app can see, so the manager packages are named here for the same reason the app names them
+      in its own manifest.
+    -->
+    <queries>
+        <package android:name="me.weishu.kernelsu" />
+        <package android:name="com.rifsxd.ksunext" />
+        <package android:name="com.resukisu.resukisu" />
+        <package android:name="me.yuki.fina" />
+        <package android:name="com.kazesu.manager" />
+    </queries>
+
     <application
         android:label="RMG-NEXT helper"
         android:icon="@mipmap/ic_launcher"
