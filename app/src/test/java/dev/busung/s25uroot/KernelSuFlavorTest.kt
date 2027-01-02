@@ -202,6 +202,27 @@ class KernelSuFlavorTest {
     }
 
     @Test
+    fun `the newest release of the flavour is resolved when the feed carries several`() {
+        // EDZL7 carries four KernelSU rows and four KernelSU-Next rows in one source; the catalog is
+        // sorted by display name, so the oldest ("KernelSU 3.2.5") came first and a run resolved to it.
+        val old = profile("ksu325", KernelSuFlavor.KernelSu)
+            .copy(displayName = "Galaxy S25 Ultra | KernelSU 3.2.5", kernelSuVersion = "3.2.5")
+        val new = profile("ksu", KernelSuFlavor.KernelSu)
+            .copy(displayName = "Galaxy S25 Ultra | KernelSU 3.3.2", kernelSuVersion = "3.3.2")
+        val mid = profile("ksu331", KernelSuFlavor.KernelSu)
+            .copy(displayName = "Galaxy S25 Ultra | KernelSU 3.3.1", kernelSuVersion = "3.3.1")
+
+        assertEquals(
+            "ksu",
+            listOf(old, mid, new).resolveFor(snapshot(), KernelSuFlavor.KernelSu)?.profileId,
+        )
+        assertEquals(
+            "ksu",
+            listOf(new, mid, old).resolveFor(snapshot(), KernelSuFlavor.KernelSu)?.profileId,
+        )
+    }
+
+    @Test
     fun `an exact release still wins inside the preferred flavour`() {
         val threePart = profile("next-three-part", KernelSuFlavor.KernelSuNext)
             .copy(kernelVersions = setOf("6.6.98"))
