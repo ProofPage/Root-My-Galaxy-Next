@@ -94,6 +94,7 @@ internal fun identifyManager(packageName: String, label: String): ManagerIdentit
         // reading this project's manager as KernelSU's would put it in the wrong row.
         "resukisu" in words || "re suki su" in words ->
             ManagerIdentity(KernelSuFlavor.ReSukiSU, spoofed = true)
+        "finasu" in words || "fina su" in words -> ManagerIdentity(KernelSuFlavor.FinaSU, spoofed = true)
         "kernelsu" in words || "kernel su" in words -> ManagerIdentity(KernelSuFlavor.KernelSu, spoofed = true)
         else -> ManagerIdentity(null, spoofed = true)
     }

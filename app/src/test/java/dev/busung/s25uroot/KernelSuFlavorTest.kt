@@ -103,6 +103,22 @@ class KernelSuFlavorTest {
     }
 
     @Test
+    fun `FinaSU names its own manager package and release`() {
+        // The fourth flavour: LyraVoid's FinaSU, whose manager is `me.yuki.fina` and whose
+        // releases live under the same repository the daemon is built from.
+        assertEquals("finasu", KernelSuFlavor.FinaSU.id)
+        assertEquals("me.yuki.fina", KernelSuFlavor.FinaSU.managerPackage)
+        assertEquals("LyraVoid/FinaSU", KernelSuFlavor.FinaSU.repository)
+        assertEquals("2.3.1", KernelSuFlavor.FinaSU.defaultManagerVersion)
+        assertEquals(
+            "https://github.com/LyraVoid/FinaSU/releases/download/v2.3.1/" +
+                "FinaSU_v2.3.1_33499-release.apk",
+            KernelSuFlavor.FinaSU.defaultManagerRelease.url,
+        )
+        assertEquals(KernelSuFlavor.FinaSU, KernelSuFlavor.fromId("finasu"))
+    }
+
+    @Test
     fun `a default asset is named for the version it downloads`() {
         // A default is the one download that never asks the release lookup - its file name is the whole
         // answer - so a bump that moves the version without moving the asset name is a 404 that only

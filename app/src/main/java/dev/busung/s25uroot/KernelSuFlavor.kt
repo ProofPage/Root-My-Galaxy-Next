@@ -108,6 +108,19 @@ enum class KernelSuFlavor(
         supportsDynamicManager = true,
         summaryRes = R.string.flavor_resukisu_summary,
     ),
+
+    FinaSU(
+        id = "finasu",
+        label = "FinaSU",
+        // The manager's own package id: `me.yuki.fina` (the PR builds use `me.yuki.fina.pr`), not
+        // KernelSU's `me.weishu.kernelsu` that the app still names internally.
+        managerPackage = "me.yuki.fina",
+        repository = "LyraVoid/FinaSU",
+        defaultManagerVersion = "2.3.1",
+        // The release asset as published: `FinaSU_v2.3.1_33499-release.apk`, build counter 33499.
+        defaultManagerAsset = "FinaSU_v2.3.1_33499-release.apk",
+        summaryRes = R.string.flavor_finasu_summary,
+    ),
     ;
 
     /**
