@@ -87,11 +87,12 @@ enum class KernelSuFlavor(
 
     ReSukiSU(
         id = "resukisu",
-        // The project renamed itself to BakaSU and moved to `Baka-SU/BakaSU`; the id above and the
-        // manager's package are unchanged, and that is deliberate on both sides -
-        // `defaultManagerPackageName` is still `com.resukisu.resukisu` upstream, and the id is what this
-        // app's feed entries and stored preferences name the flavour by.
-        label = "BakaSU",
+        // The ReSukiSU line, v4.2.0-rc2/rc3. The project renamed itself to BakaSU and moved to
+        // `Baka-SU/BakaSU`, and that successor is the BakaSU flavour below - the two are separate
+        // flavours because each names its own patches (`ReSukiSU-v4.2.0-rc3-...` against
+        // `BakaSU-v1.0.0-...`) and its own artifacts. The manager's package is unchanged on both sides
+        // (`defaultManagerPackageName` is still `com.resukisu.resukisu` upstream), so the two share it.
+        label = "ReSukiSU",
         managerPackage = "com.resukisu.resukisu",
         repository = "Baka-SU/BakaSU",
         // A pre-release, and named as one everywhere below: this project marks every release it has
@@ -107,6 +108,21 @@ enum class KernelSuFlavor(
         defaultManagerAsset = "ReSukiSU_v4.2.0-rc3_35171-universal-release.apk",
         supportsDynamicManager = true,
         summaryRes = R.string.flavor_resukisu_summary,
+    ),
+
+    BakaSU(
+        id = "bakasu",
+        // The project ReSukiSU renamed itself to. Same manager package as the ReSukiSU flavour - the
+        // rename did not touch `defaultManagerPackageName` - so the package alone cannot tell the two
+        // apart and identifyManager reads the label when both claim it.
+        label = "BakaSU",
+        managerPackage = "com.resukisu.resukisu",
+        repository = "Baka-SU/BakaSU",
+        defaultManagerVersion = "1.0.0",
+        // The release publishes one APK per ABI plus a universal one, named with the new project name.
+        defaultManagerAsset = "BakaSU_v1.0.0_35341-universal-release.apk",
+        supportsDynamicManager = true,
+        summaryRes = R.string.flavor_bakasu_summary,
     ),
 
     FinaSU(

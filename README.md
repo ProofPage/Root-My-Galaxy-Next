@@ -7,7 +7,7 @@ Root My Galaxy Next is a one-click installer for explicitly supported Samsung mo
 kernel combinations, and an independent fork of
 [Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy) by BuSung-dev. It keeps that
 app's device feed, payload contract and KernelSU-first approach, and adds to it: KernelSU-Next,
-BakaSU (ReSukiSU), FinaSU, KazeSU and KernelSU-Next+SUSFS payload flavours beside KernelSU, a choice of manager versions,
+ReSukiSU, BakaSU, FinaSU, KazeSU and KernelSU-Next+SUSFS payload flavours beside KernelSU, a choice of manager versions,
 payloads for both CVE-2026-43499 and CVE-2026-98260 in separate groups, kernel vulnerability cards for
 both payload bugs, four ways to root an unattended boot (the payload flow, its timer variant, the
 system-uid helper, and a chain that needs neither), wireless ADB pairing as a shell transport, Shizuku started at
@@ -34,7 +34,7 @@ Every section below is collapsed. Open the one you are reading for, or follow a 
 
 **A run, start to finish**: [Boot settle](#boot-settle) · [Run plan](#run-plan) · [The screen during a run](#the-screen-during-a-run) · [What a run does once KernelSU is verified](#what-a-run-does-once-kernelsu-is-verified) · [One run at a time](#one-run-at-a-time) · [After a run ends](#after-a-run-ends) · [When a run fails](#when-a-run-fails)
 
-**KernelSU**: [Six KernelSUs, one at a time](#six-kernelsus-one-at-a-time) · [Loading KernelSU, or not](#loading-kernelsu-or-not) · [Protecting the image partitions](#protecting-the-image-partitions) · [KernelSU readiness](#kernelsu-readiness)
+**KernelSU**: [Seven KernelSUs, one at a time](#seven-kernelsus-one-at-a-time) · [Loading KernelSU, or not](#loading-kernelsu-or-not) · [Protecting the image partitions](#protecting-the-image-partitions) · [KernelSU readiness](#kernelsu-readiness)
 
 **The second root path**: [The Dirty Frag chain](#the-dirty-frag-chain)
 
@@ -588,18 +588,19 @@ still there.
 
 </details>
 
-## Six KernelSUs, one at a time
+## Seven KernelSUs, one at a time
 
 <details>
 <summary>Why the flavour follows the payload rather than a switch, and how the manager version follows it too.</summary>
 
 
 The app drives one KernelSU at a time: KernelSU (`me.weishu.kernelsu`, releases from `tiann/KernelSU`),
-KernelSU-Next (`com.rifsxd.ksunext`, releases from `KernelSU-Next/KernelSU-Next`), BakaSU
-(`com.resukisu.resukisu`, releases from `Baka-SU/BakaSU`, the project's id in the feed still
-`resukisu`), FinaSU (`me.yuki.fina`, releases from `LyraVoid/FinaSU`) or KazeSU
-(`com.kazesu.manager`, releases from `KazeSU/KazeSU`). They are separate projects with separate
-kernels, separate managers and separate daemons, and they **cannot both be in the kernel at once**
+KernelSU-Next (`com.rifsxd.ksunext`, releases from `KernelSU-Next/KernelSU-Next`), ReSukiSU
+(`com.resukisu.resukisu`, the v4.2.0-rc line), BakaSU (`com.resukisu.resukisu`, releases from
+`Baka-SU/BakaSU`, the project's new name - the two share the manager package and are separate
+flavours because each names its own patches), FinaSU (`me.yuki.fina`, releases from `LyraVoid/FinaSU`)
+or KazeSU (`com.kazesu.manager`, releases from `KazeSU/KazeSU`). They are separate projects with
+separate kernels, separate managers and separate daemons, and they **cannot both be in the kernel at once**
 each hooks the same syscall paths so a boot carries one of them or neither.
 
 **Which one is not a setting. It follows the payload.** The flavour decides which daemon a run stages,
@@ -612,7 +613,7 @@ kernel whose only manager is KernelSU-Next's with nothing on the screen saying s
 that state rather than warning about it.
 
 Where it is chosen, then, is the payload sheet: its **flavour chips** (All, KernelSU, KernelSU-Next,
-BakaSU, FinaSU, KazeSU) narrow the candidate list to the payloads that stage one KernelSU, and the line under them says
+ReSukiSU, BakaSU, FinaSU, KazeSU) narrow the candidate list to the payloads that stage one KernelSU, and the line under them says
 what the selected name is. All is the default and the filter is not stored, because it is a way to find
 a payload of a kind rather than a setting a sheet that reopened filtered would hide the entry somebody
 came back for. Picking a payload of another flavour is the override, and it is the only one: there is no
@@ -645,8 +646,8 @@ at the three moments it decides what this device will run a run resolving its pa
 by hand in the target sheet, and the offline cache being loaded which are also the moments the flavour
 is set, so the settings rows can offer it without re-reading the sources. A version typed into the manager field still wins over everything; an
 entry that declares none, which is every entry written before the field existed, falls back to the
-flavour's own release (3.4.2 for KernelSU-Next, 3.3.1 for KernelSU, 4.2.0-rc3 for BakaSU,
-2.3.1 for FinaSU and 1.0.2 for KazeSU, the newest each project has published), and that release is also the only one whose APK file name the app
+flavour's own release (3.4.2 for KernelSU-Next, 3.3.1 for KernelSU, 4.2.0-rc3 for ReSukiSU,
+1.0.0 for BakaSU, 2.3.1 for FinaSU and 1.0.2 for KazeSU, the newest each project has published), and that release is also the only one whose APK file name the app
 knows, so it is the only
 offer that downloads without first asking GitHub for the release. The manager version dialog lists what
 the project publishes and marks the one the app offers.

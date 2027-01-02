@@ -82,23 +82,39 @@ internal fun managerRowValue(installed: InstalledManager?): String = installed?.
  * constant in this app and the label is what is left.
  */
 internal fun identifyManager(packageName: String, label: String): ManagerIdentity {
-    val published = KernelSuFlavor.entries.firstOrNull {
+    val published = KernelSuFlavor.entries.filter {
         it.managerPackage.equals(packageName.trim(), ignoreCase = true)
     }
-    if (published != null) return ManagerIdentity(published, spoofed = false)
+    if (published.size == 1) return ManagerIdentity(published.single(), spoofed = false)
 
     val words = label.lowercase().replace('-', ' ').replace('_', ' ')
-    return when {
-        "next" in words -> ManagerIdentity(KernelSuFlavor.KernelSuNext, spoofed = true)
-        // Ahead of the KernelSU test because the two share a substring: `resukisu` contains `su`, and
-        // reading this project's manager as KernelSU's would put it in the wrong row.
-        "resukisu" in words || "re suki su" in words ->
-            ManagerIdentity(KernelSuFlavor.ReSukiSU, spoofed = true)
-        "finasu" in words || "fina su" in words -> ManagerIdentity(KernelSuFlavor.FinaSU, spoofed = true)
-        "kazesu" in words || "kaze su" in words -> ManagerIdentity(KernelSuFlavor.KazeSU, spoofed = true)
-        "kernelsu" in words || "kernel su" in words -> ManagerIdentity(KernelSuFlavor.KernelSu, spoofed = true)
-        else -> ManagerIdentity(null, spoofed = true)
+    // ReSukiSU and BakaSU are one project under its old and new name: both ship
+    // `com.resukisu.resukisu`, the rename did not touch the package, so the package alone cannot say
+    // which of the two this manager is. The label is the one signal left, and it is applied here in
+    // both cases - a shared package, and a spoofed one that answers to no published name.
+    val byLabel = flavorNamedByLabel(words)
+    if (published.isNotEmpty()) {
+        val named = published.firstOrNull { it == byLabel }
+        return ManagerIdentity(named ?: published.first(), spoofed = false)
     }
+    return ManagerIdentity(byLabel, spoofed = true)
+}
+
+/**
+ * The flavour a manager label names, or null when it names none.
+ *
+ * `next` is matched before anything else because `KernelSU-Next` carries `KernelSU`; `resukisu` and
+ * `bakasu` are checked before `kernelsu` because they share its `su`. The order is the decision, so
+ * it lives in one place.
+ */
+private fun flavorNamedByLabel(words: String): KernelSuFlavor? = when {
+    "next" in words -> KernelSuFlavor.KernelSuNext
+    "bakasu" in words || "baka su" in words -> KernelSuFlavor.BakaSU
+    "resukisu" in words || "re suki su" in words -> KernelSuFlavor.ReSukiSU
+    "finasu" in words || "fina su" in words -> KernelSuFlavor.FinaSU
+    "kazesu" in words || "kaze su" in words -> KernelSuFlavor.KazeSU
+    "kernelsu" in words || "kernel su" in words -> KernelSuFlavor.KernelSu
+    else -> null
 }
 
 /**
