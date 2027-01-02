@@ -296,6 +296,28 @@ class DfrDaemonPathTest {
     }
 
     @Test
+    fun `the staged copy is the one asked for its version`() {
+        // The source can be the payload cache under /data/user/0, which the shell that runs this
+        // copies but cannot execute: `-V` there answered nothing and the line printed an empty
+        // "reports :" for a daemon the digest had just confirmed. The version is read where the
+        // daemon is exec'd, after the copy and its mode are in place.
+        val command = DfrInstall.stageDaemonCommand(payloadSha256 = "a".repeat(64), expectedVersion = "3.5.0")
+        assertTrue(
+            "the staged copy is not the one asked for its version: $command",
+            command.contains("got=\"${'$'}('${DfrInstall.STAGED_DAEMON}' -V 2>/dev/null | head -1)\""),
+        )
+        assertFalse(
+            "a source path is still exec'd for its version: $command",
+            command.contains("src' -V 2>/dev/null"),
+        )
+        assertTrue(
+            "the version is read before the staged copy exists",
+            command.indexOf("chmod 700 '${DfrInstall.STAGED_DAEMON}'") <
+                command.indexOf("got=\"${'$'}('${DfrInstall.STAGED_DAEMON}' -V"),
+        )
+    }
+
+    @Test
     fun `an unreadable running daemon is never reported as a match`() {
         // A device whose daemon could not be read is the case where a false "matches" would be worst:
         // the run would exec a daemon nothing had compared, and the log would say it had been checked.
