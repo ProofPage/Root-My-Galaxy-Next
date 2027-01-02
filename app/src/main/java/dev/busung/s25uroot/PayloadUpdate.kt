@@ -59,6 +59,38 @@ internal data class PayloadUpdate(
         }
 
         /**
+         * The update among the entries a source publishes for the phone in the flavour that is on it, or
+         * null when one of them is the payload the phone was rooted with.
+         *
+         * The feed carries several entries per flavour now (the KernelSU 3.2.5/3.3.0/3.3.1/3.3.2 and
+         * KernelSU-Next 3.3.0/3.4.0/3.4.2/3.5.0 rows share the flavour), so the single-profile overload
+         * was being handed whichever row sorted first - the KernelSU 3.2.5 entry - and told a FinaSU
+         * phone its payload had been "replaced" by another flavour's older build. The candidates have to
+         * be the held payload's own flavour, and any one of them that is the same entry with the same
+         * bytes means there is nothing to say.
+         */
+        fun of(held: CachedPayload?, offered: List<TargetProfile>): PayloadUpdate? {
+            if (held == null || offered.isEmpty()) return null
+            val sameFlavor = offered.filter { it.flavor == held.flavor }
+            if (sameFlavor.isEmpty()) return null
+            if (sameFlavor.any { it.profileId == held.profileId && sameArtifact(held.kernelSu, it.kernelSu) }) {
+                return null
+            }
+            // Prefer the row that carries the same id (a rebuilt artifact is still an update), otherwise
+            // the newest offered release of that flavour.
+            val candidate = sameFlavor.firstOrNull { it.profileId == held.profileId }
+                ?: sameFlavor.maxWithOrNull { a, b ->
+                    AppUpdater.compareVersions(a.kernelSuVersion.orEmpty(), b.kernelSuVersion.orEmpty())
+                }
+                ?: return null
+            return PayloadUpdate(
+                offeredName = candidate.displayName,
+                heldVersion = held.kernelSuVersion,
+                offeredVersion = candidate.kernelSuVersion,
+            )
+        }
+
+        /**
          * Whether two entries in the feed are the same bytes.
          *
          * The hash where both declare one, because that is the reading that can actually prove it; url and

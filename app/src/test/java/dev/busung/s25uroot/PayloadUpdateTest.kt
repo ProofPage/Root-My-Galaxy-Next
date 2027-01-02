@@ -67,6 +67,31 @@ class PayloadUpdateTest {
         assertNotNull(PayloadUpdate.of(cached(sha = null), offered(kernelSuSha = null, kernelSuUrl = "other")))
     }
 
+    @Test
+    fun `another flavour entry is not an update for the one that is on the phone`() {
+        // The feed now carries several entries per flavour and the profile list is sorted by display
+        // name, so the first row matching this phone was the KernelSU 3.2.5 one. A phone rooted with
+        // the FinaSU payload was then told its payload had been replaced by that KernelSU build.
+        val finaHeld = cached(version = "2.3.1").copy(profileId = "pa3q-S938NKSUEDZL7-finasu", flavor = KernelSuFlavor.FinaSU)
+        val ksu325 = offered(profileId = "pa3q-S938NKSUEDZL7-ksu325", version = "3.2.5", flavor = KernelSuFlavor.KernelSu)
+        val fina = offered(profileId = "pa3q-S938NKSUEDZL7-finasu", version = "2.3.1", flavor = KernelSuFlavor.FinaSU)
+
+        assertNull(
+            "a different flavour's payload is reported as an update for the payload on the phone",
+            PayloadUpdate.of(finaHeld, listOf(ksu325, fina)),
+        )
+        // The same list with the FinaSU row rebuilt is the update it should be.
+        val rebuilt = offered(
+            profileId = "pa3q-S938NKSUEDZL7-finasu",
+            version = "2.3.1",
+            flavor = KernelSuFlavor.FinaSU,
+            kernelSuSha = "e".repeat(64),
+        )
+        assertNotNull(PayloadUpdate.of(finaHeld, listOf(ksu325, rebuilt)))
+        // And a list with no entry of the held flavour says nothing rather than guessing.
+        assertNull(PayloadUpdate.of(finaHeld, listOf(ksu325)))
+    }
+
     private fun cached(version: String? = "3.4.0", sha: String? = "a".repeat(64)) = CachedPayload(
         id = "pa3q-S938USQSCCZF9-ksun340",
         profileId = "pa3q-S938USQSCCZF9-ksun340",
@@ -85,6 +110,7 @@ class PayloadUpdateTest {
         kernelSuSha: String? = "a".repeat(64),
         kernelSuUrl: String = "https://example.invalid/ksud",
         version: String? = "3.4.0",
+        flavor: KernelSuFlavor = KernelSuFlavor.Default,
     ) = TargetProfile(
         profileId = profileId,
         displayName = "Galaxy S25 Ultra",
@@ -93,5 +119,6 @@ class PayloadUpdateTest {
         exploit = RemoteArtifact(url = "https://example.invalid/exploit.so", size = 1L),
         kernelSu = RemoteArtifact(url = kernelSuUrl, size = 2L, sha256 = kernelSuSha),
         kernelSuVersion = version,
+        flavor = flavor,
     )
 }

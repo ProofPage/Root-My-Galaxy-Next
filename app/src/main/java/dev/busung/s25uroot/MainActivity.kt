@@ -1417,9 +1417,10 @@ private fun RootApp(
             if (!RootStatusProbe.isActive()) {
                 null
             } else {
+                val held = KnownGoodPayloadStore.describe(context)
                 PayloadUpdate.of(
-                    KnownGoodPayloadStore.describe(context),
-                    targetCatalog.profiles.resolveFor(device),
+                    held,
+                    targetCatalog.profiles.filter { it.matches(device) },
                 )
             }
         }
