@@ -61,8 +61,8 @@ class PayloadChoiceTest {
         // the same toggle, two answers. Three device payloads become one; nine universal rows stay nine.
         assertEquals(3, rows(fitsDeviceOnly = false).device.size)
         assertEquals(1, rows(fitsDeviceOnly = true).device.size)
-        assertEquals(9, rows(fitsDeviceOnly = false).universal.size)
-        assertEquals(9, rows(fitsDeviceOnly = true).universal.size)
+        assertEquals(12, rows(fitsDeviceOnly = false).universal.size)
+        assertEquals(12, rows(fitsDeviceOnly = true).universal.size)
     }
 
     @Test
@@ -73,7 +73,7 @@ class PayloadChoiceTest {
         // the feed, not this list.
         val none = rows(profiles = emptyList(), fitsDeviceOnly = true)
         assertTrue(none.device.isEmpty())
-        assertEquals(9, none.universal.size)
+        assertEquals(12, none.universal.size)
         assertFalse(none.isEmpty)
     }
 
@@ -93,6 +93,9 @@ class PayloadChoiceTest {
                 KernelSuFlavor.ReSukiSU to PayloadTier.Device,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
+                KernelSuFlavor.FinaSU to PayloadTier.Device,
+                KernelSuFlavor.FinaSU to PayloadTier.Generic,
+                KernelSuFlavor.FinaSU to PayloadTier.Susfs,
             ),
             listed,
         )
@@ -115,20 +118,22 @@ class PayloadChoiceTest {
                 KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
+                KernelSuFlavor.FinaSU to PayloadTier.Generic,
+                KernelSuFlavor.FinaSU to PayloadTier.Susfs,
             ),
             nextOnly.universal.map { it.flavor to it.tier },
         )
         // The phone this flow exists for: no source has an entry at all, so the three device rows are gone and
         // the six daemon rows stand - a sheet that is not empty, because something here can still root it.
         val noneCovered = rows(deviceCoverage = emptySet())
-        assertEquals(6, noneCovered.universal.size)
+        assertEquals(8, noneCovered.universal.size)
         assertTrue(noneCovered.universal.all { it.tier != PayloadTier.Device })
         assertFalse(noneCovered.isEmpty)
         // And an unread catalog covers nobody and hides nothing: the null is "not known", not "nothing", and
         // dropping rows over it would be the app answering from a read it never made.
-        assertEquals(9, rows(deviceCoverage = null).universal.size)
-        assertEquals(9, rows(profiles = emptyList(), deviceCoverage = null).universal.size)
-        assertEquals(6, rows(profiles = emptyList(), deviceCoverage = emptySet()).universal.size)
+        assertEquals(12, rows(deviceCoverage = null).universal.size)
+        assertEquals(12, rows(profiles = emptyList(), deviceCoverage = null).universal.size)
+        assertEquals(8, rows(profiles = emptyList(), deviceCoverage = emptySet()).universal.size)
     }
 
     @Test
@@ -146,16 +151,18 @@ class PayloadChoiceTest {
                 KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Device,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
+                KernelSuFlavor.FinaSU to PayloadTier.Device,
+                KernelSuFlavor.FinaSU to PayloadTier.Generic,
             ),
             nextOnly.universal.map { it.flavor to it.tier },
         )
         // A source publishing no hiding feed at all is every source but this fork's, and that takes the three
         // rows away - which is the state the sheet used to draw them in.
         val none = rows(susfsCoverage = emptySet())
-        assertEquals(6, none.universal.size)
+        assertEquals(8, none.universal.size)
         assertTrue(none.universal.none { it.tier == PayloadTier.Susfs })
         // An unread feed hides nothing: null is "not known", not "nobody publishes one".
-        assertEquals(9, rows(susfsCoverage = null).universal.size)
+        assertEquals(12, rows(susfsCoverage = null).universal.size)
         // The two sets are read from different feeds and decide different tiers, so neither can stand in for
         // the other: here one flavour is covered by the catalog and a different one by the hiding feed.
         assertEquals(
@@ -165,6 +172,7 @@ class PayloadChoiceTest {
                 KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
+                KernelSuFlavor.FinaSU to PayloadTier.Generic,
             ),
             rows(
                 deviceCoverage = setOf(KernelSuFlavor.KernelSu),
@@ -187,7 +195,7 @@ class PayloadChoiceTest {
             next.universal.map { it.flavor to it.tier },
         )
         assertEquals(3, rows(flavor = KernelSuFlavor.ReSukiSU).universal.size)
-        assertEquals(9, rows(flavor = null).universal.size)
+        assertEquals(12, rows(flavor = null).universal.size)
     }
 
     @Test
@@ -196,14 +204,14 @@ class PayloadChoiceTest {
         // here, "DirtyFrag" is the technique, the number is the CVE the sheet prints in its header, and the
         // flavour and tier are the two facts the row itself carries. Someone who read about the bug has the
         // number, so a search that only knew the first word would find nothing for them.
-        assertEquals(9, rows(query = "dirtyfrag").universal.size)
-        assertEquals(9, rows(query = UniversalRootRun.CVE).universal.size)
-        assertEquals(9, rows(query = "universal").universal.size)
-        assertEquals(3, rows(query = "generic").universal.size)
+        assertEquals(12, rows(query = "dirtyfrag").universal.size)
+        assertEquals(12, rows(query = UniversalRootRun.CVE).universal.size)
+        assertEquals(12, rows(query = "universal").universal.size)
+        assertEquals(4, rows(query = "generic").universal.size)
         // The hiding row's own word, which is the one thing that tells it from the generic row above it: the
         // two are the same daemon, so nothing else on them matches a search for it.
         assertEquals(
-            listOf(PayloadTier.Susfs, PayloadTier.Susfs, PayloadTier.Susfs),
+            listOf(PayloadTier.Susfs, PayloadTier.Susfs, PayloadTier.Susfs, PayloadTier.Susfs),
             rows(query = "susfs").universal.map { it.tier },
         )
         assertEquals(
@@ -237,7 +245,7 @@ class PayloadChoiceTest {
         // The two kinds share one selection, so their keys share one namespace. A collision is not a cosmetic
         // bug here: the list's keys would be duplicated and picking one row would draw another as picked.
         val all = rows().all
-        assertEquals(12, all.size)
+        assertEquals(15, all.size)
         assertEquals(all.size, all.map { it.key }.distinct().size)
 
         // A device row's key is the profile's own selection id, because that is what the run is started by;
@@ -255,9 +263,9 @@ class PayloadChoiceTest {
         // one row that can always be run - including on a phone no source has an entry for. The payloads the
         // sources published follow it, in full, so nothing was lost by leading with it.
         val all = rows().all
-        assertEquals(12, all.size)
-        assertTrue(all.take(9).all { it is PayloadChoice.Universal })
-        assertTrue(all.drop(9).all { it is PayloadChoice.Device })
+        assertEquals(15, all.size)
+        assertTrue(all.take(12).all { it is PayloadChoice.Universal })
+        assertTrue(all.drop(12).all { it is PayloadChoice.Device })
     }
 
     private fun snapshot(model: String, kernelRelease: String) = DeviceSnapshot(

@@ -117,6 +117,7 @@ internal object KsudStage {
         // one the project builds under (`defaultManagerPackageName` upstream). Held to the app's table, all
         // three fields, by StageTwoIdentityTest.
         ManagerFlavor(id = "resukisu", label = "BakaSU", packageName = "com.resukisu.resukisu"),
+        ManagerFlavor(id = "finasu", label = "FinaSU", packageName = "me.yuki.fina"),
     )
 
     /** 0700: readable and executable by the system, and by nothing else. */
